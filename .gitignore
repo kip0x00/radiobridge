@@ -1,0 +1,11 @@
+# Ignore build artifacts
+build_dir/
+bin/
+staging_dir/
+tmp/
+*.o
+*.ipk
+
+# Ignore local VS Code settings
+.vscode/*
+!.vscode/c_cpp_properties.json
