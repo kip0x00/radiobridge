@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-20.04 # Используем старую Ubuntu, совместимую с SDK 15.05
+    runs-on: ubuntu-latest # Используем актуальную версию
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -15,6 +15,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
+          # Устанавливаем пакеты, включая старые библиотеки для совместимости с SDK 15.05
           sudo apt-get install -y subversion git g++ libncurses5-dev zlib1g-dev gawk libssl-dev unzip build-essential bzip2 wget
 
       - name: Download and Extract SDK
@@ -26,6 +27,7 @@ jobs:
         run: |
           cd OpenWrt-SDK-mxs_gcc-4.8-linaro_uClibc-0.9.33.2_eabi.Linux-x86_64
           mkdir -p package/radiobridge
+          # Копируем исходники и Makefile из корня репозитория
           cp -r ../src ../Makefile ../files package/radiobridge/
 
       - name: Compile Package
