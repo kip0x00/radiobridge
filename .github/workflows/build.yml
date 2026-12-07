@@ -1,0 +1,27 @@
+name: Build OpenWrt Package
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch: # Позволяет запускать сборку вручную
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Build package
+        uses: openwrt/gh-action-sdk@v3
+        env:
+          ARCH: mxs
+          FEEDNAME: packages_ci
+          PACKAGES: radiobridge
+          V: s
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: radiobridge-ipk
+          path: bin/packages/mxs/base/radiobridge_*.ipk
