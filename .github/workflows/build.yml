@@ -3,25 +3,38 @@ name: Build OpenWrt Package
 on:
   push:
     branches: [ "main" ]
-  workflow_dispatch: # Позволяет запускать сборку вручную
+  workflow_dispatch:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-20.04 # Используем старую Ubuntu, совместимую с SDK 15.05
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Build package
-        uses: openwrt/gh-action-sdk@v5
-        env:
-          ARCH: mxs
-          FEEDNAME: packages_ci
-          PACKAGES: radiobridge
-          V: s
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y subversion git g++ libncurses5-dev zlib1g-dev gawk libssl-dev unzip build-essential bzip2 wget
+
+      - name: Download and Extract SDK
+        run: |
+          wget https://github.com/teleofis/TELEOFIS-RTU968/blob/main/SDK/OpenWrt-SDK-mxs_gcc-4.8-linaro_uClibc-0.9.33.2_eabi.Linux-x86_64.tar.bz2?raw=true -O SDK.tar.bz2
+          tar -xjvf SDK.tar.bz2
+
+      - name: Prepare Package
+        run: |
+          cd OpenWrt-SDK-mxs_gcc-4.8-linaro_uClibc-0.9.33.2_eabi.Linux-x86_64
+          mkdir -p package/radiobridge
+          cp -r ../src ../Makefile ../files package/radiobridge/
+
+      - name: Compile Package
+        run: |
+          cd OpenWrt-SDK-mxs_gcc-4.8-linaro_uClibc-0.9.33.2_eabi.Linux-x86_64
+          make package/radiobridge/compile V=s
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: radiobridge-ipk
-          path: bin/packages/mxs/base/radiobridge_*.ipk
+          path: OpenWrt-SDK-mxs_gcc-4.8-linaro_uClibc-0.9.33.2_eabi.Linux-x86_64/bin/mxs/packages/base/radiobridge_*.ipk
